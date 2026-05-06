@@ -1,0 +1,61 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('users', function (Blueprint $table) {
+            $table->id();
+
+            // Identificación y datos personales
+            $table->string('cedula', 20)->unique();
+            $table->string('nombres', 100);
+            $table->string('apellidos', 100);
+            $table->string('email')->unique();
+            $table->date('fecha_nacimiento');
+            $table->enum('sexo_biologico', ['Femenino', 'Masculino']);
+            $table->string('telefono', 30);
+
+            // Ubicación
+            $table->string('pais', 80);
+            $table->string('departamento', 80);
+            $table->string('ciudad', 80);
+            $table->string('direccion', 200);
+
+            // Auth y rol
+            $table->timestamp('email_verified_at')->nullable();
+            $table->string('password');
+            $table->enum('rol', ['paciente', 'administrador'])->default('paciente');
+            $table->boolean('activo')->default(true);
+
+            $table->rememberToken();
+            $table->timestamps();
+        });
+
+        Schema::create('password_reset_tokens', function (Blueprint $table) {
+            $table->string('email')->primary();
+            $table->string('token');
+            $table->timestamp('created_at')->nullable();
+        });
+
+        Schema::create('sessions', function (Blueprint $table) {
+            $table->string('id')->primary();
+            $table->foreignId('user_id')->nullable()->index();
+            $table->string('ip_address', 45)->nullable();
+            $table->text('user_agent')->nullable();
+            $table->longText('payload');
+            $table->integer('last_activity')->index();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('users');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('sessions');
+    }
+};
